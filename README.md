@@ -1,6 +1,6 @@
-[![Latest Stable Version](http://poser.pugx.org/avenyra/module-currency-api/v)](https://packagist.org/packages/avenyra/module-currency-api)
-[![Total Downloads](http://poser.pugx.org/avenyra/module-currency-api/downloads)](https://packagist.org/packages/avenyra/module-currency-api)
-[![License](http://poser.pugx.org/avenyra/module-currency-api/license)](https://packagist.org/packages/avenyra/module-currency-api)
+[![Latest Stable Version](https://poser.pugx.org/avenyra/module-currency-api/v)](https://packagist.org/packages/avenyra/module-currency-api)
+[![Total Downloads](https://poser.pugx.org/avenyra/module-currency-api/downloads)](https://packagist.org/packages/avenyra/module-currency-api)
+[![License](https://poser.pugx.org/avenyra/module-currency-api/license)](https://packagist.org/packages/avenyra/module-currency-api)
 
 # Avenyra Currency Converter Module
 
@@ -14,7 +14,7 @@ A Magento 2 module that integrates with [currencyapi.com](https://currencyapi.co
 
 ## System Requirements
 
-- **PHP**: 8.1+
+- **PHP**: 8.3+ (2.0.0+), 8.1+ (1.x)
 - **Magento**: 2.4.5+
 
 ## Installation
@@ -50,6 +50,14 @@ php bin/magento cache:flush
 1. Go to **Stores > Currency > Currency Rates**
 2. Select **Currency API (currencyapi.com)** from the **Import Service** dropdown
 3. Click **Import** to fetch the latest rates
+
+### Step 4: Scheduled Import (Optional)
+
+1. Navigate to **Stores > Configuration > General > Currency Setup > Scheduled Import Settings**
+2. Set **Enabled** to **Yes**
+3. Select **Currency API (currencyapi.com)** as the **Service**
+4. Configure **Start Time** and **Frequency** (Daily, Weekly, or Monthly)
+5. Click **Save Config**
 
 ## API Pricing & Disclaimer
 
@@ -89,3 +97,7 @@ For issues or questions:
 ## Author
 
 **Avenyra Solutions**
+
+## License
+
+This module is licensed under the [MIT License](https://opensource.org/licenses/MIT).

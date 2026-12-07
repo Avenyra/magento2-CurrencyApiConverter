@@ -45,11 +45,6 @@ class CurrencyApi extends AbstractImport
     private string $currencyConverterServiceHost = '';
 
     /**
-     * @var string
-     */
-    private string $serviceUrl = '';
-
-    /**
      * @var EncryptorInterface
      */
     private EncryptorInterface $encryptor;
@@ -136,7 +131,7 @@ class CurrencyApi extends AbstractImport
                     $data[$currencyFrom][$to] = null;
                 } else {
                     $data[$currencyFrom][$to] = $this->_numberFormat(
-                        (double)$response[$to]['value']
+                        (float)$response[$to]['value']
                     );
                 }
             }
@@ -171,24 +166,20 @@ class CurrencyApi extends AbstractImport
      */
     private function getServiceURL(string $currencyFrom, array $currenciesTo): string
     {
-        if (!$this->serviceUrl) {
-            // Get access key
-            $accessKey = $this->scopeConfig->getValue(self::CONFIG_PATH_API_KEY, ScopeInterface::SCOPE_STORE);
-            $accessKey = $this->encryptor->decrypt($accessKey);
-            if (empty($accessKey)) {
-                $this->_messages[] = __('No API Key was specified or an invalid API Key was specified.');
-                return '';
-            }
-            // Get currency rates request
-            //$currenciesTo = array_diff($currenciesTo, [$currencyFrom]);
-            $currencyRates = implode('%2C', $currenciesTo);
-            $this->serviceUrl = str_replace(
-                ['{{ACCESS_KEY}}', '{{BASE_CURRENCY}}', '{{CURRENCY_RATES}}'],
-                [$accessKey, $currencyFrom, $currencyRates],
-                self::CURRENCY_CONVERTER_URL
-            );
+        // Get access key
+        $accessKey = (string)$this->scopeConfig->getValue(self::CONFIG_PATH_API_KEY, ScopeInterface::SCOPE_STORE);
+        $accessKey = $accessKey !== '' ? $this->encryptor->decrypt($accessKey) : '';
+        if (empty($accessKey)) {
+            $this->_messages[] = __('No API Key was specified or an invalid API Key was specified.');
+            return '';
         }
-        return $this->serviceUrl;
+        // Get currency rates request
+        $currencyRates = implode('%2C', $currenciesTo);
+        return str_replace(
+            ['{{ACCESS_KEY}}', '{{BASE_CURRENCY}}', '{{CURRENCY_RATES}}'],
+            [$accessKey, $currencyFrom, $currencyRates],
+            self::CURRENCY_CONVERTER_URL
+        );
     }
 
     /**
@@ -233,14 +224,19 @@ class CurrencyApi extends AbstractImport
      */
     private function validateResponse(array $response): bool
     {
-        if (!isset($response['errors'])) {
-            return true;
+        if (isset($response['errors'])) {
+            foreach ($response['errors'] as $value) {
+                $this->_messages[] = $value[0];
+            }
+            return false;
         }
 
-        foreach ($response['errors'] as $value) {
-            $this->_messages[] = $value[0];
+        if (!isset($response['data']) || !is_array($response['data'])) {
+            $this->_messages[] = __('We can\'t retrieve a rate from %1.', $this->getServiceHost(self::CURRENCY_CONVERTER_URL));
+            return false;
         }
-        return false;
+
+        return true;
     }
 
     /**
